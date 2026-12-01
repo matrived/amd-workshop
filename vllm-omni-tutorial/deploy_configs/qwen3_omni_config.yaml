@@ -8,6 +8,10 @@ base_config: "${OMNI_DEPLOY_DIR}/qwen3_omni_moe.yaml"
 session_mode: duplex              # enables /v1/realtime full-duplex voice sessions
 duplex_session:
   max_sessions: 1                 # one live voice session at a time
+  history_ms_per_token: 383       # keep the heard part of a cut-off spoken answer in the conversation:
+                                  # the client reports how long it played (playback.ack), and vLLM-Omni
+                                  # estimates the words at 383 ms per token (the value from its docs).
+                                  # Without it, a cut-off answer is kept empty.
 stages:
   - stage_id: 0                   # Thinker: 30B MoE, multimodal understanding + text generation
     devices: "0"                  # every stage on GPU 0 (the shipped file uses 2 GPUs)
