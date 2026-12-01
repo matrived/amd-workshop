@@ -1,0 +1,24 @@
+# Qwen3-Omni-30B-A3B-Instruct on ONE GPU, with full-duplex voice (vLLM-Omni 0.34)
+#   vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct --omni --deploy-config qwen3_omni_config.yaml
+#
+# base_config inherits vLLM-Omni's shipped production config for this model (stage connectors,
+# sampling defaults, ROCm platform overrides); only the keys below change. The tutorial notebook
+# fills in the folder of the shipped configs before it starts the server.
+base_config: "${OMNI_DEPLOY_DIR}/qwen3_omni_moe.yaml"
+session_mode: duplex              # enables /v1/realtime full-duplex voice sessions
+duplex_session:
+  max_sessions: 1                 # one live voice session at a time
+stages:
+  - stage_id: 0                   # Thinker: 30B MoE, multimodal understanding + text generation
+    devices: "0"                  # every stage on GPU 0 (the shipped file uses 2 GPUs)
+    gpu_memory_utilization: 0.40  # ~77 GB: 65 GB of weights + KV cache
+    enforce_eager: true
+    limit_mm_per_prompt: {audio: 4, image: 8, video: 1}
+  - stage_id: 1                   # Talker: 3B MoE, hidden states -> RVQ codec codes
+    devices: "0"
+    gpu_memory_utilization: 0.07  # ~13 GB
+    enforce_eager: true
+  - stage_id: 2                   # Code2Wav: ConvNet, codec codes -> 24 kHz waveform
+    devices: "0"
+    gpu_memory_utilization: 0.03  # ~6 GB
+    enforce_eager: true           # required on ROCm (MIOpen conv_transpose1d)

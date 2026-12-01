@@ -1,0 +1,9 @@
+# FLUX.3 [klein] (black-forest-labs/flux-3-image-klein) on vLLM-Omni 0.34
+# A single-stage diffusion transformer (5.6B) with a fixed, distilled 16-step schedule.
+#   vllm serve black-forest-labs/flux-3-image-klein --omni --deploy-config flux3_config.yaml --enable-sleep-mode
+stages:
+  - stage_id: 0
+    devices: "0"
+    max_num_seqs: 1
+    gpu_memory_utilization: 0.13  # ~25 GiB; measured ~22 GiB while generating a 1024x1024 image
+    enforce_eager: true

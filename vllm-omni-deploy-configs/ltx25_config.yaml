@@ -1,0 +1,12 @@
+# LTX-2.5 (Lightricks/LTX-2.5-Diffusers) on vLLM-Omni 0.34
+# Text-to-video and image-to-video, each video with a synchronized audio track.
+#   vllm serve Lightricks/LTX-2.5-Diffusers --omni --deploy-config ltx25_config.yaml --enable-sleep-mode --stage-init-timeout 900
+stages:
+  - stage_id: 0
+    devices: "0"
+    max_num_seqs: 1
+    gpu_memory_utilization: 0.46  # ~88 GiB; measured 68 GiB loaded, ~86 GiB peak at 960x544, 49 frames
+    enforce_eager: true
+    model_class_name: LTX2Pipeline  # the Full/SFT one-stage pipeline (30 steps)
+    extras:
+      ltx2_use_conv_vae: true     # convolutional VAE decoder: the default one needs NATTEN, which the image lacks
